@@ -24,7 +24,7 @@ function parseLine(text) {
 
   const operandCount = Number(Boolean(spec.operandBits));
   if (operands.length !== operandCount) {
-    throw new Error(`${spec.name}: число операндов должно быть ${operandCount}`);
+    throw new Error(`${spec.name}: число операндов — ${operandCount}`);
   }
   const fields = { A: spec.opcode };
   if (operandCount) fields.B = parseOperand(operands[0], spec.operandBits);
@@ -49,4 +49,4 @@ function formatFields(fields) {
   }).join(', ');
 }
 
-module.exports = { formatFields, parseProgram };
+module.exports = { formatFields, parseOperand, parseProgram };

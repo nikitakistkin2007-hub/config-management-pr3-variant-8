@@ -1,6 +1,6 @@
 'use strict';
 
-const { OPCODE_BITS, byOpcode } = require('./instructions');
+const { OPCODE_BITS, byOpcode, maxUnsigned } = require('./instructions');
 const OPERAND_SHIFT = 2 ** OPCODE_BITS;
 
 /** Packs the fields of one instruction into its little-endian bytes. */
@@ -17,6 +17,27 @@ function encodeProgram(instructions) {
   return Buffer.concat(instructions.map(encodeInstruction));
 }
 
+/** Decodes the instruction at the given byte offset and advances the offset. */
+function decodeInstruction(bytes, offset) {
+  const opcode = bytes[offset] % OPERAND_SHIFT;
+  const spec = byOpcode.get(opcode);
+  if (!spec) throw new Error(`Смещение ${offset}: неизвестный код ${opcode}`);
+
+  const nextOffset = offset + spec.bytes;
+  if (nextOffset > bytes.length) {
+    throw new Error(`Смещение ${offset}: неполная команда ${spec.name}`);
+  }
+  const word = bytes.readUIntLE(offset, spec.bytes);
+  const operand = Math.floor(word / OPERAND_SHIFT);
+  if (operand > maxUnsigned(spec.operandBits)) {
+    throw new Error(`Смещение ${offset}: ненулевые резервные биты`);
+  }
+
+  const fields = { A: opcode };
+  if (spec.operandBits) fields.B = operand;
+  return { fields, nextOffset };
+}
+
 /** Formats bytes as uppercase hexadecimal literals. */
 function formatBytes(bytes) {
   return Array.from(bytes, (byte) => {
@@ -24,4 +45,4 @@ function formatBytes(bytes) {
   }).join(', ');
 }
 
-module.exports = { encodeProgram, formatBytes };
+module.exports = { decodeInstruction, encodeProgram, formatBytes };
