@@ -1,0 +1,8 @@
+/out/
+/node_modules/
+*.bin
+*.log
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
