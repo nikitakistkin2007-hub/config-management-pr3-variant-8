@@ -1,7 +1,8 @@
 'use strict';
 
-const { readFileSync } = require('node:fs');
-const { parseProgram, formatFields } = require('./assembler');
+const { readFileSync, writeFileSync } = require('node:fs');
+const { parseProgram } = require('./assembler');
+const { encodeProgram, formatBytes } = require('./machine-code');
 
 const help = 'assemble <исходник.asm> <программа.bin> [--test]';
 const ASSEMBLER_ARGUMENT_COUNT = 3;
@@ -20,9 +21,10 @@ function main(args) {
     throw new Error(help);
   }
   const instructions = parseProgram(readFileSync(source, 'utf8'));
-  if (option === '--test') {
-    for (const fields of instructions) console.log(formatFields(fields));
-  }
+  const bytes = encodeProgram(instructions);
+  writeFileSync(output, bytes);
+  console.log(`Ассемблировано команд: ${instructions.length}`);
+  if (option === '--test') console.log(formatBytes(bytes));
 }
 
 try {
